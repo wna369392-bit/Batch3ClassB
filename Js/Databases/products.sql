@@ -9,6 +9,10 @@ INSERT INTO products (name, price, stock_quantity)
 VALUES ('Wireless Mouse', 35000, 50);
 
 INSERT INTO products (name, price, stock_quantity)
+VALUES ('Cable Mouse', 20000, 50);
+
+
+INSERT INTO products (name, price, stock_quantity)
 VALUES
 ('Mechanical Keyboard', 120000, 20),
 ('HDMI Cable', 8000, 100);
