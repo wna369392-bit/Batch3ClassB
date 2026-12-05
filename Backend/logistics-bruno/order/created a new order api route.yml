@@ -1,0 +1,26 @@
+info:
+  name: created a new order api route
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:5000/api/orders
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "product_id": 3,
+        "quantity_ordered": 5,
+        "order_date": "2026-12-6"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

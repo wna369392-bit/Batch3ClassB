@@ -1,0 +1,26 @@
+info:
+  name: created a new product api route
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:5000/api/products
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Cable Mouse",
+        "price": 20000,
+        "stock_quantity": 50
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

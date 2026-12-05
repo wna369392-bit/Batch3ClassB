@@ -7,7 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.get("/", (req, res) => {
-  res.send("Welcome to the Ecommerce Backend!.This is Home Route.");
+  res.send("Welcome to the Ecommerce Backend!.This is the Home Route.");
 });
 
 app.listen(PORT, () => {
