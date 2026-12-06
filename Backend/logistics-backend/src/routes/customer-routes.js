@@ -36,4 +36,38 @@ router.post("/", (req, res) => {
   });
 });
 
+//update a existing customer api route
+router.put("/:id", (req, res) => {
+  const customerId = parseInt(req.params.id);
+  const customerIndex = customers.findIndex((c) => c.id === customerId);
+
+  if (customerIndex === -1) {
+    return res.status(404).json({ message: "Customer not found" });
+  }
+
+  const { name, email } = req.body;
+  customers[customerIndex] = {
+    ...customers[customerIndex],
+    ...(name !== undefined && { name }),
+    ...(email !== undefined && { email }),
+  };
+
+  res.json({
+    message: "Customer updated successfully",
+    data: customers[customerIndex],
+  });
+});
+
+// delete a customer api route
+router.delete("/:id", (req, res) => {
+  const customerId = parseInt(req.params.id);
+  const customerIndex = customers.findIndex((c) => c.id === customerId);
+  if (customerIndex === -1) {
+    res.status(404).json({ message: "Customer not found" });
+  }
+  const deleteCustomer = customers[customerIndex];
+  customers.splice(customerIndex, 1);
+  res.json({ message: "Customer deleted successfully", data: deleteCustomer });
+});
+
 export default router;

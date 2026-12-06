@@ -1,0 +1,26 @@
+info:
+  name: update a existing product api route
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:5000/api/products/1
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Magic Mouse",
+        "price": 50000,
+        "stock_quantity": 30
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

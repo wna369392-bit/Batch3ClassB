@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:5000/api/orders/4
+  url: http://localhost:5000/api/orders/1
   auth: inherit
 
 settings:

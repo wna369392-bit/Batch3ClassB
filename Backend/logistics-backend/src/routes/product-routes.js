@@ -35,4 +35,43 @@ router.post("/", (req, res) => {
   });
 });
 
+//update a existing product api route
+router.put("/:id", (req, res) => {
+  const productId = parseInt(req.params.id);
+  const productIndex = products.findIndex((p) => p.id === productId);
+
+  if (productIndex === -1) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  const { name, price, stock_quantity } = req.body;
+  products[productIndex] = {
+    ...products[productIndex],
+    ...(name !== undefined && { name }),
+    ...(price !== undefined && { price }),
+    ...(stock_quantity !== undefined && { stock_quantity }),
+  };
+
+  res.json({
+    message: "Product updated successfully",
+    data: products[productIndex],
+  });
+});
+
+// delete a product api route
+router.delete("/:id", (req, res) => {
+  const productId = parseInt(req.params.id);
+  const productIndex = products.findIndex((p) => p.id === productId);
+
+  if (productIndex === -1) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  const deletedProduct = products.splice(productIndex, 1)[0];
+
+  res.json({
+    message: "Product deleted successfully",
+    data: deletedProduct,
+  });
+});
 export default router;
