@@ -1,0 +1,12 @@
+opencollection: 1.0.0
+info:
+  name: "customer"
+  type: workspace
+
+collections:
+  - name: "customer-db"
+    path: "collections/customer-db"
+
+specs:
+
+docs: ''
