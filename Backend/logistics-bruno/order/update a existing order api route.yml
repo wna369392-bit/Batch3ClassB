@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:5000/api/orders/3
+  url: http://localhost:5000/api/orders/2
   headers:
     - name: Content-Type
       value: application/json
@@ -13,9 +13,8 @@ http:
     type: json
     data: |-
       {
-        "product_id": 1,
-        "quantity_ordered": 10,
-        "order_date": "2026-12-8"
+        "product_id": 2,
+        "quantity_ordered": 22
       }
   auth: inherit
 
@@ -24,3 +23,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

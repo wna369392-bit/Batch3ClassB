@@ -14,8 +14,8 @@ http:
     data: |-
       {
         "name": "Magic Mouse",
-        "price": 50000,
-        "stock_quantity": 30
+        "price": 60000,
+        "stock_quantity": 20
       }
   auth: inherit
 
@@ -24,3 +24,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

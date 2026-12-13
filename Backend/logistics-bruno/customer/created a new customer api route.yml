@@ -13,8 +13,8 @@ http:
     type: json
     data: |-
       {
-        "name": "wanna",
-        "email": "wanna@gmail.com"
+        "name": "shine",
+        "email": "shine@gmail.com"
       }
   auth: inherit
 
@@ -23,3 +23,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

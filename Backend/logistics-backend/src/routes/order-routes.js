@@ -1,79 +1,132 @@
-import express from "express";
-const router = express.Router();
+import { Router } from "express";
+import prisma from "../config/db.js";
+const router = Router();
 
-const orders = [
-  { id: 1, product_id: 1, quantity_ordered: 2, order_date: "2026-12-05" },
-  { id: 2, product_id: 2, quantity_ordered: 1, order_date: "2026-12-05" },
-];
-
-router.get("/", (req, res) => {
-  res.json(orders);
-});
-
-router.get("/:id", (req, res) => {
-  const orderId = parseInt(req.params.id);
-  const order = orders.find((o) => o.id === orderId);
-
-  if (!order) {
-    return res.status(404).json({ message: "Order not found" });
+// Get all orders api route
+router.get("/", async (req, res) => {
+  try {
+    const allOrders = await prisma.order.findMany({
+      orderBy: {
+        id: "asc",
+      },
+    });
+    res.json(allOrders);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
-  res.json(order);
 });
 
-router.post("/", (req, res) => {
-  const { product_id, quantity_ordered, order_date } = req.body;
-  const newOrder = {
-    id: orders.length + 1,
-    product_id,
-    quantity_ordered,
-
-    order_date: order_date || new Date().toISOString().split("T")[0],
-  };
-  orders.push(newOrder);
-  res.status(201).json({
-    message: "Order created successfully",
-    data: newOrder,
-  });
-});
-
-//update a existing order api route
-router.put("/:id", (req, res) => {
+// Get order by id api route
+router.get("/:id", async (req, res) => {
   const orderId = parseInt(req.params.id);
-  const orderIndex = orders.findIndex((o) => o.id === orderId);
-
-  if (orderIndex === -1) {
-    return res.status(404).json({ message: "Order not found" });
+  try {
+    const order = await prisma.order.findUnique({
+      where: {
+        id: orderId,
+      },
+    });
+    if (!order) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+    res.json(order);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
-
-  const { product_id, quantity_ordered, order_date } = req.body;
-  orders[orderIndex] = {
-    ...orders[orderIndex],
-    ...(product_id !== undefined && { product_id }),
-    ...(quantity_ordered !== undefined && { quantity_ordered }),
-    ...(order_date !== undefined && { order_date }),
-  };
-
-  res.json({
-    message: "Order updated successfully",
-    data: orders[orderIndex],
-  });
 });
 
-// delete a order api route
-router.delete("/:id", (req, res) => {
-  const orderId = parseInt(req.params.id);
-  const orderIndex = orders.findIndex((o) => o.id === orderId);
-
-  if (orderIndex === -1) {
-    return res.status(404).json({ message: "Order not found" });
+// Create a new order api route
+router.post("/", async (req, res) => {
+  try {
+    const { product_id, quantity_ordered, order_date } = req.body;
+    const newOrder = await prisma.order.create({
+      data: {
+        product_id: Number(product_id),
+        quantity_ordered: Number(quantity_ordered),
+        ...(order_date !== undefined && { order_date }),
+      },
+    });
+    res.status(201).json({
+      message: "Order created successfully",
+      data: newOrder,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
+});
 
-  const deletedOrder = orders.splice(orderIndex, 1)[0];
+// Update an existing order api route
+router.put("/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const { product_id, quantity_ordered, order_date } = req.body;
 
-  res.json({
-    message: "Order deleted successfully",
-    data: deletedOrder,
-  });
+    const orderToUpdate = await prisma.order.findUnique({
+      where: {
+        id: id,
+      },
+    });
+    if (!orderToUpdate) {
+      return res.status(404).json({ message: "Order not found to update" });
+    }
+
+    const updatedOrder = await prisma.order.update({
+      where: {
+        id: id,
+      },
+      data: {
+        product_id:
+          product_id !== undefined
+            ? Number(product_id)
+            : orderToUpdate.product_id,
+        quantity_ordered:
+          quantity_ordered !== undefined
+            ? Number(quantity_ordered)
+            : orderToUpdate.quantity_ordered,
+        order_date: order_date ?? orderToUpdate.order_date,
+      },
+    });
+    res.json({
+      message: "Order updated successfully",
+      data: updatedOrder,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});
+
+// Delete an order (with manual id check)
+router.delete("/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+
+    const orderToDelete = await prisma.order.findUnique({
+      where: { id: id },
+    });
+    if (!orderToDelete) {
+      return res.status(404).json({ message: "Order not found to delete" });
+    }
+
+    const deletedOrder = await prisma.order.delete({
+      where: { id: id },
+    });
+
+    res.json({
+      message: "Order deleted successfully",
+      data: deletedOrder,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Something went wrong", error: error.message });
+  }
 });
 
 export default router;

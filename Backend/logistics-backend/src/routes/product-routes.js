@@ -1,77 +1,129 @@
-import express from "express";
-const router = express.Router();
+import { Router } from "express";
+import prisma from "../config/db.js";
+const router = Router();
 
-const products = [
-  { id: 1, name: "Wireless Mouse", price: 35000, stock_quantity: 50 },
-  { id: 2, name: "Mechanical Keyboard", price: 30000, stock_quantity: 30 },
-];
-
-router.get("/", (req, res) => {
-  res.json(products);
-});
-
-router.get("/:id", (req, res) => {
-  const productId = parseInt(req.params.id);
-  const product = products.find((p) => p.id === productId);
-
-  if (!product) {
-    return res.status(404).json({ message: "Product not found" });
+// Get all products api route
+router.get("/", async (req, res) => {
+  try {
+    const allProducts = await prisma.product.findMany({
+      orderBy: {
+        id: "asc",
+      },
+    });
+    res.json(allProducts);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
-  res.json(product);
 });
 
-router.post("/", (req, res) => {
-  const { name, price, stock_quantity } = req.body;
-  const newProduct = {
-    id: products.length + 1,
-    name,
-    price,
-    stock_quantity,
-  };
-  products.push(newProduct);
-  res.status(201).json({
-    message: "Product created successfully",
-    data: newProduct,
-  });
-});
-
-//update a existing product api route
-router.put("/:id", (req, res) => {
+// Get product by id api route
+router.get("/:id", async (req, res) => {
   const productId = parseInt(req.params.id);
-  const productIndex = products.findIndex((p) => p.id === productId);
-
-  if (productIndex === -1) {
-    return res.status(404).json({ message: "Product not found" });
+  try {
+    const product = await prisma.product.findUnique({
+      where: {
+        id: productId,
+      },
+    });
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    res.json(product);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
-
-  const { name, price, stock_quantity } = req.body;
-  products[productIndex] = {
-    ...products[productIndex],
-    ...(name !== undefined && { name }),
-    ...(price !== undefined && { price }),
-    ...(stock_quantity !== undefined && { stock_quantity }),
-  };
-
-  res.json({
-    message: "Product updated successfully",
-    data: products[productIndex],
-  });
 });
 
-// delete a product api route
-router.delete("/:id", (req, res) => {
-  const productId = parseInt(req.params.id);
-  const productIndex = products.findIndex((p) => p.id === productId);
-
-  if (productIndex === -1) {
-    return res.status(404).json({ message: "Product not found" });
+// Create a new product api route
+router.post("/", async (req, res) => {
+  try {
+    const { name, price, stock_quantity } = req.body;
+    const newProduct = await prisma.product.create({
+      data: {
+        name: name,
+        price: Number(price),
+        stock_quantity: Number(stock_quantity),
+      },
+    });
+    res.status(201).json({
+      message: "Product created successfully",
+      data: newProduct,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
-
-  const deletedProduct = products.splice(productIndex, 1)[0];
-
-  res.json({
-    message: "Product deleted successfully",
-    data: deletedProduct,
-  });
 });
+
+// Update an existing product api route
+router.put("/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const { name, price, stock_quantity } = req.body;
+
+    const productToUpdate = await prisma.product.findUnique({
+      where: {
+        id: id,
+      },
+    });
+    if (!productToUpdate) {
+      return res.status(404).json({ message: "Product not found to update" });
+    }
+
+    const updatedProduct = await prisma.product.update({
+      where: {
+        id: id,
+      },
+      data: {
+        name: name ?? productToUpdate.name,
+        price: price !== undefined ? Number(price) : productToUpdate.price,
+        stock_quantity:
+          stock_quantity !== undefined
+            ? Number(stock_quantity)
+            : productToUpdate.stock_quantity,
+      },
+    });
+    res.json({
+      message: "Product updated successfully",
+      data: updatedProduct,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});
+
+// Delete a product (with manual id check)
+router.delete("/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+
+    const productToDelete = await prisma.product.findUnique({
+      where: { id: id },
+    });
+    if (!productToDelete) {
+      return res.status(404).json({ message: "Product not found to delete" });
+    }
+
+    const deletedProduct = await prisma.product.delete({
+      where: { id: id },
+    });
+
+    res.json({
+      message: "Product deleted successfully",
+      data: deletedProduct,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Something went wrong", error: error.message });
+  }
+});
+
 export default router;
